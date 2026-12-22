@@ -41,13 +41,15 @@ So I built the tool I wished I'd had: one that counts the clicks in every drag, 
 Drag Trainer is for **Windows 10 and 11**.
 
 1. Go to the [latest release](https://github.com/urmamge/drag-trainer/releases/latest) and download **`Drag-Trainer.exe`**.
-2. Double-click it. There's nothing to install; the exe *is* the app. You can keep it anywhere, such as your Desktop or Documents.
+2. Double-click it. There's nothing to install. The exe *is* the app. You can keep it anywhere, such as your Desktop or Documents.
 3. **If Windows shows "Windows protected your PC"**, click **More info**, then **Run anyway**. You only need to do this once. [Why does this happen?](#why-does-windows-warn-me)
 4. It takes a few seconds to open, because it unpacks itself each time it starts.
 
-Keep it open (minimizing is fine) if you want practice reminders. Closing the window quits it completely; nothing keeps running in the background.
+Keep it open (minimising is fine) if you want practice reminders. Closing the window quits it completely, and nothing keeps running in the background.
 
-**To uninstall:** delete `Drag-Trainer.exe`. To also remove your scores and practice history, delete the `%APPDATA%\Drag Trainer` folder.
+**Updates** download on their own from v1.0.3 onwards. When one's ready you can restart straight away or carry on, and it'll be there next time you open the app. If you just close it, the loading picture pops up for a moment while the new version goes in. v1.0 only updates to newer v1.0 versions, so it never gains camera features. If you have an older version, download the new one once.
+
+**To uninstall:** delete `Drag-Trainer.exe`. To also remove your scores and practice history, delete the `%APPDATA%\drag-trainer` folder. Windows notifications add a Drag Trainer shortcut to the Start Menu, so right-click that and delete it too.
 
 ## Is it safe?
 
@@ -56,18 +58,19 @@ Downloading an exe from GitHub should make you a bit suspicious, so here's every
 **What it does and doesn't do**
 
 - It doesn't need admin rights and doesn't change any system settings.
-- It makes no network requests of its own. There's no telemetry, no accounts and no ads. The only link is the "Support me on Ko-fi" button, which opens the page in your normal browser when you click it.
-- Your scores and practice history are saved only on your PC, in `%APPDATA%\Drag Trainer`.
+- The only thing it uses the internet for is updates. It asks GitHub for a new version when it opens and every 12 hours after that, and you can turn that off in Settings. There's no telemetry, no accounts and no ads. The only links are the download page, if an update can't install itself, and the "Support me on Ko-fi" button. Both open in your normal browser when you click them.
+- Your scores and practice history are saved only on your PC, in `%APPDATA%\drag-trainer`.
 - It doesn't read your clicks outside its own window. It only counts clicks on the grey pad.
 
 **You can check the download came from this code**
 
-- **All the code is here.** It's a small Electron app; the logic is in [`src/`](src) and the interface is in [`static/`](static).
+- **All the code is here.** It's a small Electron app. The logic is in [`src/`](src) and the interface is in [`static/`](static).
 - **GitHub builds the exe, not me.** Releases are built by [GitHub Actions](.github/workflows/release.yml) on GitHub's own servers, straight from the tagged source. You can see the build log for every release in the [Actions tab](https://github.com/urmamge/drag-trainer/actions).
 - **Every build is attested.** GitHub signs a record that says which repo, commit and workflow produced the exe. With the [GitHub CLI](https://cli.github.com/) installed, check your download with:
   ```
   gh attestation verify Drag-Trainer.exe --repo urmamge/drag-trainer
   ```
+- **Updates are signed.** Each release has an `update.json` with the exe's checksum, signed with a key only the release build has. The app checks both before it replaces itself, and won't use an update that doesn't match.
 - **Checksum.** Each release includes `SHA256SUMS.txt`. Compare it with your download in PowerShell:
   ```powershell
   Get-FileHash .\Drag-Trainer.exe -Algorithm SHA256
@@ -95,13 +98,13 @@ If `npm start` complains that Electron failed to install, newer npm versions blo
 
 ## The science bit
 
-The practice schedule is based on motor-learning research, not guesswork:
+The practice schedule comes from motor-learning research:
 
 - **10s drag / 10s rest sets.** Early skill gains mostly happen during short rests between practice, not during the practice itself ([Bönstrup et al., 2019, *Current Biology*](https://doi.org/10.1016/j.cub.2019.02.049)).
 - **Short sessions, spread out.** Spaced-out practice beats long sessions for motor skills ([Lee & Genovese, 1988](https://doi.org/10.1080/02701367.1988.10609373)), and drag clicking is hard on your hand.
 - **6+ hours apart, at most 2 a day.** New motor skills take hours to settle in ([Shadmehr & Brashers-Krug, 1997](https://doi.org/10.1523/JNEUROSCI.17-01-00409.1997)) and keep improving overnight while you sleep ([Walker et al., 2002](https://doi.org/10.1016/S0896-6273(02)00746-8)).
 
-The exact numbers (10 minutes, 6 hours, 2 a day) are my choices based on those findings; the studies don't prescribe them for drag clicking specifically.
+The exact numbers (10 minutes, 6 hours, 2 a day) are my choices based on those findings. The studies don't prescribe them for drag clicking specifically.
 
 The coach only knows *when* each click happened. It can't see your finger, so its tips describe the most likely cause rather than a certain one.
 

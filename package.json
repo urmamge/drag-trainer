@@ -1,6 +1,6 @@
 {
   "name": "drag-trainer",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Learn to drag click: per-drag stats, a coach, practice reminders and a how-to guide",
   "main": "dist/main.js",
   "author": "urmamge",
@@ -25,11 +25,13 @@
       "target": "portable"
     },
     "portable": {
-      "artifactName": "Drag-Trainer.exe"
+      "artifactName": "Drag-Trainer.exe",
+      "unpackDirName": true,
+      "splashImage": "build/splash.bmp"
     }
   },
   "devDependencies": {
-    "electron": "^45.0.0",
+    "electron": "^45.8.2",
     "electron-builder": "^26.18.0",
     "typescript": "^7.0.2"
   }

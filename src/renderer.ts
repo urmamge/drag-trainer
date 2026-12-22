@@ -94,6 +94,8 @@ const median = (xs: number[]) => {
   return a.length % 2 ? a[mid] : (a[mid - 1] + a[mid]) / 2;
 };
 const dragAvg = () => mean(counts());
+const dragsText = (n: number) => `${n} drag${n === 1 ? '' : 's'}`;
+const clicksText = (n: number) => `${n} click${n === 1 ? '' : 's'}`;
 
 function countDragClick(now: number): void {
   if (drags.length === 0 || now - lastClickAt > DRAG_GAP_MS) {
@@ -464,12 +466,67 @@ settingsBtn.onclick = () => {
   settingsMenu.hidden = !settingsMenu.hidden;
   settingsBtn.classList.toggle('active', !settingsMenu.hidden);
 };
+function closeSettings(): void {
+  settingsMenu.hidden = true;
+  settingsBtn.classList.remove('active');
+}
 window.addEventListener('mousedown', (e) => {
-  if (!settingsMenu.hidden && !settingsMenu.contains(e.target as Node) && e.target !== settingsBtn) {
-    settingsMenu.hidden = true;
-    settingsBtn.classList.remove('active');
-  }
+  if (!settingsMenu.hidden && !settingsMenu.contains(e.target as Node) && e.target !== settingsBtn) closeSettings();
 });
+window.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || settingsMenu.hidden) return;
+  closeSettings();
+  settingsBtn.focus();
+});
+
+// --- Updates -------------------------------------------------------------------
+// The main process does the work (src/update.ts). This shows how it's going.
+
+interface UpdateState {
+  phase: 'off' | 'idle' | 'checking' | 'current' | 'downloading' | 'ready' | 'blocked' | 'failed';
+  current: string;
+  version?: string;
+}
+
+const AUTO_UPDATE_KEY = 'autoUpdate';
+const updateNotice = $<HTMLElement>('update-notice');
+const updateText = $<HTMLSpanElement>('update-text');
+const updateAction = $<HTMLButtonElement>('update-action');
+const updateToggle = $<HTMLInputElement>('auto-update');
+const updateStatus = $<HTMLSpanElement>('update-status');
+const updateCheck = $<HTMLButtonElement>('update-check');
+
+function renderUpdate(s: UpdateState): void {
+  const status = {
+    off: 'Updates only work in the downloaded app.',
+    idle: '',
+    checking: 'Checking for updates…',
+    current: 'You have the latest.',
+    downloading: `Downloading v${s.version}…`,
+    ready: `v${s.version} is ready. Restart to use it.`,
+    blocked: `v${s.version} is out, but it couldn't replace the app here.`,
+    failed: "Couldn't get updates. It'll try again later.",
+  }[s.phase];
+  updateStatus.textContent = `You're on v${s.current}. ${status}`;
+  updateCheck.disabled = s.phase === 'off' || s.phase === 'checking' || s.phase === 'downloading' || s.phase === 'ready';
+  updateToggle.disabled = s.phase === 'off';
+  updateNotice.hidden = s.phase !== 'ready' && s.phase !== 'blocked';
+  updateText.textContent = s.phase === 'ready' ? `v${s.version} is ready` : `v${s.version} is out`;
+  updateAction.textContent = s.phase === 'ready' ? 'Restart now' : 'Download it';
+  updateAction.onclick = () => (s.phase === 'ready' ? window.cps?.restartToUpdate() : window.cps?.openReleases());
+}
+
+let autoUpdate = (() => { try { return localStorage.getItem(AUTO_UPDATE_KEY) !== '0'; } catch { return true; } })();
+updateToggle.checked = autoUpdate;
+updateToggle.onchange = () => {
+  autoUpdate = updateToggle.checked;
+  try { localStorage.setItem(AUTO_UPDATE_KEY, autoUpdate ? '1' : '0'); } catch { /* ignore */ }
+  window.cps?.setAutoUpdate(autoUpdate);
+};
+updateCheck.onclick = () => window.cps?.checkForUpdate();
+window.cps?.onUpdateState(renderUpdate);
+window.cps?.updateState().then(renderUpdate);
+window.cps?.setAutoUpdate(autoUpdate);
 
 function renderTips(tips: Tip[]): void {
   coachTips.innerHTML = '';
@@ -507,7 +564,7 @@ function renderDrags(): void {
   } else {
     const top = Math.max(...n);
     const fivePlus = n.filter((x) => x >= 5).length / n.length;
-    dragSummary.innerHTML = `<b>${drags.length}</b> drags · avg <b>${dragAvg().toFixed(1)}</b> · ` +
+    dragSummary.innerHTML = `<b>${drags.length}</b> drag${drags.length === 1 ? '' : 's'} · avg <b>${dragAvg().toFixed(1)}</b> · ` +
       `best <b>${top}</b> · 5+ clicks <b>${Math.round(fivePlus * 100)}%</b>`;
   }
 
@@ -530,7 +587,10 @@ function setBest(v: number): void {
 }
 
 function loadRuns(): Run[] {
-  try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]') as Run[]; } catch { return []; }
+  try {
+    const runs: unknown = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+    return Array.isArray(runs) ? runs.filter((r) => r && Number.isFinite(r.cps) && Number.isFinite(r.duration)) : [];
+  } catch { return []; }
 }
 function saveRuns(runs: Run[]): void {
   try { localStorage.setItem(HISTORY_KEY, JSON.stringify(runs.slice(-HISTORY_MAX))); } catch { /* ignore */ }
@@ -572,14 +632,14 @@ function renderHistory(): void {
 
   const avg = runs.reduce((s, r) => s + r.cps, 0) / runs.length;
   const top = Math.max(...runs.map((r) => r.cps));
-  historySummary.innerHTML = `<b>${runs.length}</b> runs · avg <b>${avg.toFixed(2)}</b> · best <b>${top.toFixed(2)}</b>`;
+  historySummary.innerHTML = `<b>${runs.length}</b> run${runs.length === 1 ? '' : 's'} · avg <b>${avg.toFixed(2)}</b> · best <b>${top.toFixed(2)}</b>`;
 
   for (const r of runs) {
     const li = document.createElement('li');
     li.append(
       el('span', 'h-cps' + (r.cps === bestFor.get(r.duration) ? ' best' : ''), `${r.cps.toFixed(2)} CPS`),
       el('span', 'h-when', formatWhen(r.at)),
-      el('span', 'h-meta', `${r.clicks} clicks · ${r.duration}s`),
+      el('span', 'h-meta', `${clicksText(r.clicks)} · ${r.duration}s`),
     );
     historyList.appendChild(li);
   }
@@ -605,6 +665,7 @@ function renderChips(): void {
     b.disabled = !!session;
   });
   lengthGroup.hidden = mode !== 'timed';
+  resetBtn.disabled = !!session;
   timedStats.hidden = mode !== 'timed';
   dragStats.hidden = mode !== 'drag';
   gapStats.hidden = mode !== 'gaps';
@@ -639,11 +700,12 @@ function finish(): void {
   if (isBest) setBest(cps);
   saveRuns([...loadRuns(), { btn, duration, clicks, cps, at: Date.now() }]);
   renderHistory();
+  setLive('info', "That's the run done. Here's how it went.");
   renderTips(analyse(drags, duration));
   update(startedAt + duration * 1000);
   pad.className = 'pad done';
-  padLabel.innerHTML = `<strong>${cps.toFixed(2)} CPS</strong><br>${clicks} clicks in ${duration}s` +
-    `<br>${drags.length} drags · ${dragAvg().toFixed(1)} clicks per drag` +
+  padLabel.innerHTML = `<strong>${cps.toFixed(2)} CPS</strong><br>${clicksText(clicks)} in ${duration}s` +
+    `<br>${dragsText(drags.length)} · ${dragAvg().toFixed(1)} clicks per drag` +
     (allGaps.length ? ` · longest gap ${Math.round(Math.max(...allGaps))}ms` : '') +
     (isBest ? '<br><em>New best!</em>' : '') + '<br><small>Press Reset or R to go again</small>';
 }
@@ -695,7 +757,18 @@ const WHY = 'Short 10s drag / 10s rest sets: skill gains mostly happen in the re
   'Short, spread-out sessions beat long ones (Lee & Genovese 1988). 6h+ apart and max 2 a day ' +
   'so practice can consolidate (Shadmehr & Brashers-Krug 1997), with sleep helping most (Walker 2002).';
 
-interface Window { cps?: { notify(title: string, body: string): void; openKofi(): void } }
+interface Window {
+  cps?: {
+    notify(title: string, body: string): void;
+    openKofi(): void;
+    openReleases(): void;
+    updateState(): Promise<UpdateState>;
+    onUpdateState(fn: (s: UpdateState) => void): void;
+    setAutoUpdate(on: boolean): void;
+    checkForUpdate(): void;
+    restartToUpdate(): void;
+  };
+}
 interface Practice { start: number; end: number; kind: 'session' | 'free' }
 interface FreeBlock { start: number; last: number; warned: boolean }
 interface Session { start: number; set: number; phase: 'drag' | 'rest'; phaseEnds: number; setStartIdx: number; setAvgs: number[] }
@@ -723,8 +796,13 @@ function notify(title: string, body: string): void {
   else if ('Notification' in window) new Notification(title, { body });
 }
 
+function loadPractice(): Practice[] {
+  const ps = load<unknown>(PRACTICE_KEY, []);
+  return Array.isArray(ps) ? ps.filter((p) => p && Number.isFinite(p.start) && Number.isFinite(p.end)) : [];
+}
+
 function logPractice(p: Practice): void {
-  store(PRACTICE_KEY, [...load<Practice[]>(PRACTICE_KEY, []), p].slice(-500));
+  store(PRACTICE_KEY, [...loadPractice(), p].slice(-500));
 }
 
 function closeFreeBlock(): void {
@@ -751,7 +829,7 @@ function noteActivity(): void {
 }
 
 function allPractice(): Practice[] {
-  const ps = load<Practice[]>(PRACTICE_KEY, []);
+  const ps = loadPractice();
   const b = load<FreeBlock | null>(FREE_KEY, null);
   return b && b.last - b.start >= FREE_MIN_MS ? [...ps, { start: b.start, end: b.last, kind: 'free' }] : ps;
 }
@@ -766,8 +844,11 @@ function outOfQuiet(t: number): number {
   return d.getTime();
 }
 
+// Only guided sessions count here. Free clicking adds to the minutes but doesn't use up a session.
+const guided = (ps: Practice[]) => ps.filter((p) => p.kind === 'session');
+
 function nextDue(now = Date.now()): number {
-  const ps = allPractice();
+  const ps = guided(allPractice());
   if (!ps.length) return outOfQuiet(now);
   const last = Math.max(...ps.map((p) => p.end));
   let due = last + MIN_GAP_MS;
@@ -796,15 +877,16 @@ function renderPractice(): void {
 
   const today = new Date().toDateString();
   const todays = allPractice().filter((p) => new Date(p.start).toDateString() === today);
+  const sessions = guided(todays).length;
   const mins = Math.round(todays.reduce((s, p) => s + (p.end - p.start), 0) / 60_000);
-  practiceToday.textContent = `Today: ${todays.length} of ${MAX_PER_DAY} sessions · ${mins} min practised`;
+  practiceToday.textContent = `Today: ${sessions} of ${MAX_PER_DAY} sessions · ${mins} min practised`;
 
   if (session) return;
   const now = Date.now();
   const due = nextDue(now);
   practiceStatus.className = 'practice-status' + (now >= due ? ' due' : '');
   if (now >= due) practiceStatus.textContent = 'Practice is due now.';
-  else if (todays.length >= MAX_PER_DAY) practiceStatus.textContent = `Done for today. Next session ${fmtClock(due)}.`;
+  else if (sessions >= MAX_PER_DAY) practiceStatus.textContent = `Done for today. Next session ${fmtClock(due)}.`;
   else practiceStatus.textContent = `Next session in ${fmtDur(due - now)} (${fmtClock(due)}).`;
 }
 
@@ -814,12 +896,10 @@ function checkSchedule(): void {
   if (b && now - b.last > FREE_IDLE_MS) closeFreeBlock();
   renderPractice();
   if (session || (b && now - b.last <= FREE_IDLE_MS) || inQuiet(now)) return;
-  const due = nextDue(now);
-  if (now < due) return;
-  const lastNotified = load<number>(NOTIFIED_KEY, 0);
-  if (lastNotified >= due && now - lastNotified < RENOTIFY_MS) return;
+  if (now < nextDue(now)) return;
+  if (now - load<number>(NOTIFIED_KEY, 0) < RENOTIFY_MS) return;
   store(NOTIFIED_KEY, now);
-  notify('Time to practice drag clicking', `A ${SESSION_MIN}-minute session is due. Press "Start session" in Drag Trainer.`);
+  notify('Time to practise drag clicking', `A ${SESSION_MIN}-minute session is due. Press "Start ${SESSION_MIN}-min session" in Drag Trainer.`);
 }
 
 // True when the last 5 sets are well below the best 5 earlier on: the hand is
@@ -851,7 +931,7 @@ function sessionTick(): void {
     if (session.phase === 'drag') {
       const c = counts().slice(session.setStartIdx);
       if (c.length) session.setAvgs.push(mean(c));
-      setLive('info', c.length ? `Set ${session.set}: ${c.length} drags, ${mean(c).toFixed(1)} per drag. Rest.` : `Set ${session.set}: no drags. Rest.`);
+      setLive('info', c.length ? `Set ${session.set}: ${dragsText(c.length)}, ${mean(c).toFixed(1)} per drag. Rest.` : `Set ${session.set}: no drags. Rest.`);
       if (session.set >= SESSION_SETS) return endSession('done');
       if (fading(session.setAvgs)) return endSession('fading');
       session.phase = 'rest';
@@ -888,10 +968,11 @@ function endSession(reason: 'done' | 'fading' | 'stopped'): void {
   const next = fmtClock(nextDue());
   pad.className = 'pad done';
   padLabel.innerHTML = `<strong>${reason === 'fading' ? 'Stopped early' : 'Session over'}</strong><br>` +
-    `${drags.length} drags · ${avg} clicks per drag<br><small>Next session: ${next}. Clicking now counts as free practice.</small>`;
+    `${dragsText(drags.length)} · ${avg} clicks per drag<br><small>Next session: ${next}. Clicking now counts as free practice.</small>`;
+  setLive('info', "Session over. Here's how it went.");
   renderTips(analyse(drags));
   if (reason === 'done') {
-    notify('Session complete', `${drags.length} drags at ${avg} clicks per drag. Stop for now: next session ${next}.`);
+    notify('Session complete', `${dragsText(drags.length)} at ${avg} clicks per drag. Stop for now: next session ${next}.`);
   } else if (reason === 'fading') {
     const first = mean(s.setAvgs.slice(0, 5)).toFixed(1);
     const last = mean(s.setAvgs.slice(-5)).toFixed(1);
