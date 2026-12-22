@@ -52,7 +52,7 @@ Drag Trainer is for **Windows 10 and 11**, and comes in two versions. Pick the o
 | Recorded replays of your best and worst drags | ❌ | ✅ |
 | Uses your camera | Never | Only when you turn it on |
 | Download size | ~110MB | ~119MB |
-| | **[Download v1.0](https://github.com/urmamge/drag-trainer/releases/download/v1.0.1/Drag-Trainer.exe)** | **[Download v1.1](https://github.com/urmamge/drag-trainer/releases/download/v1.1.1/Drag-Trainer.exe)** |
+| | **[Download v1.0](https://github.com/urmamge/drag-trainer/releases/download/v1.0.2/Drag-Trainer.exe)** | **[Download v1.1](https://github.com/urmamge/drag-trainer/releases/download/v1.1.2/Drag-Trainer.exe)** |
 
 **Not sure?** Get **v1.1**. Hand tracking stays off until you switch it on, so until then it works just like v1.0. Pick **v1.0** if you don't want camera features at all, or want a slightly smaller download.
 
@@ -131,7 +131,7 @@ npm start          # run it straight from the source
 npm run dist       # or build release/Drag-Trainer.exe
 ```
 
-That builds the latest version. For v1.0 (no hand tracking), run `git checkout v1.0.1` before `npm ci`.
+That builds the latest version. For v1.0 (no hand tracking), run `git checkout v1.0.2` before `npm ci`.
 
 The first build downloads Google's MediaPipe hand model (about 8MB) and checks it against a pinned checksum. After that, everything runs offline.
 
