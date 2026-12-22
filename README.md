@@ -26,7 +26,7 @@ So I built the tool I wished I'd had: one that counts the clicks in every drag, 
 
 - **Timed CPS tests.** 0.5 to 60 seconds, left or right click, with history and a best score for each length.
 - **Drag practice mode.** There's no timer: it counts the clicks in each drag and draws a bar for each one, so you can see how consistent you are.
-- **Gap check.** A bar for every click showing the gap before it, with a line for the longest gap that still counts as steady (100ms by default; 50ms, 75ms or 150ms in Settings), so you can see exactly where your clicking pauses. It tracks your longest gap, how steady you are and your longest clean run, and the Coach tells you whether your gaps come from slow resets or drags fading out. An optional **Bridge coach** (in Settings) also says whether you're steady enough to god bridge in Minecraft.
+- **Gap check.** A bar for every click showing the gap before it, with a line for the longest gap that still counts as steady (100ms by default, or 50ms, 75ms or 150ms in Settings), so you can see exactly where your clicking pauses. It tracks your longest gap, how steady you are and your longest clean run, and the Coach tells you whether your gaps come from slow resets or drags fading out. An optional **Bridge coach** (in Settings) also says whether you're steady enough to god bridge in Minecraft.
 - **Coach.** It reacts to every drag ("New best drag: 11 clicks! Copy exactly what you just did") and writes a session report: inconsistent drags, drags that stall partway, fading as you tire, standout drags worth copying, and whether slow resets are holding your CPS back.
 - **Practice sessions and reminders.** Guided 10-minute sessions of 10 seconds dragging, 10 seconds resting. While the app is open, it sends a Windows notification when your next session is due and tells you when to stop.
 - **How to drag click.** A built-in guide covering which mice can do it, finger position, pressure, consistency, resets and grip tape.
@@ -51,7 +51,7 @@ Drag Trainer is for **Windows 10 and 11**, and comes in two versions. Pick the o
 | Hand tracking with a phone or webcam | ❌ | ✅ |
 | Recorded replays of your best and worst drags | ❌ | ✅ |
 | Uses your camera | Never | Only when you turn it on |
-| Download size | ~110MB | ~119MB |
+| Download size | ~110MB | ~118MB |
 | | **[Download v1.0](https://github.com/urmamge/drag-trainer/releases/download/v1.0.2/Drag-Trainer.exe)** | **[Download v1.1](https://github.com/urmamge/drag-trainer/releases/download/v1.1.2/Drag-Trainer.exe)** |
 
 **Not sure?** Get **v1.1**. Hand tracking stays off until you switch it on, so until then it works just like v1.0. Pick **v1.0** if you don't want camera features at all, or want a slightly smaller download.
@@ -61,13 +61,15 @@ Both versions share the same saved scores and practice history, so you can switc
 ## Install
 
 1. Download **`Drag-Trainer.exe`** for the version you picked above.
-2. Double-click it. There's nothing to install; the exe *is* the app. You can keep it anywhere, such as your Desktop or Documents.
+2. Double-click it. There's nothing to install. The exe *is* the app. You can keep it anywhere, such as your Desktop or Documents.
 3. **If Windows shows "Windows protected your PC"**, click **More info**, then **Run anyway**. You only need to do this once. [Why does this happen?](#why-does-windows-warn-me)
 4. It takes a few seconds to open, because it unpacks itself each time it starts.
 
-Keep it open (minimizing is fine) if you want practice reminders. Closing the window quits it completely; nothing keeps running in the background.
+Keep it open (minimising is fine) if you want practice reminders. Closing the window quits it completely, and nothing keeps running in the background.
 
-**To uninstall:** delete `Drag-Trainer.exe`. To also remove your scores, practice history and replays, delete the `%APPDATA%\Drag Trainer` folder.
+**Updates** download on their own from v1.1.3 (and v1.0.3) onwards. When one's ready you can restart straight away or carry on, and it'll be there next time you open the app. If you just close it, the loading picture pops up for a moment while the new version goes in. v1.0 only updates to newer v1.0 versions, so it never gains camera features. If you have an older version, download the new one once.
+
+**To uninstall:** delete `Drag-Trainer.exe`. To also remove your scores, practice history and replays, delete the `%APPDATA%\drag-trainer` folder. Windows notifications add a Drag Trainer shortcut to the Start Menu, so right-click that and delete it too.
 
 ## Hand tracking setup
 
@@ -83,7 +85,7 @@ Keep it open (minimizing is fine) if you want practice reminders. Closing the wi
 2. **Place it.** Turn the phone on its side, level with the top of your mouse, about 20–30cm away, filming your clicking finger side-on. For a right-handed mouse, put it on the left. Keep your whole hand and wrist in shot, use good lighting, and prop the phone up so it can't move.
 3. **Start it.** In Drag Trainer, click **Hand tracking**, pick your phone from the camera list and press **Start camera**. A preview appears next to the click pad, with your finger highlighted in green.
 4. **Calibrate.** Press **Mark back**, and within 3 seconds hold your clicking fingertip on the back of the button. Then press **Mark front** and hold it on the front edge. This shows the app where your button is, so it can tell you *where* on the button to drag. Do it again if you move the camera.
-5. **Record (optional).** Tick **Record my drags** to keep clips of your best and worst drags. Open them with **Replays**. Clips are saved only on your PC, and the last 10 sessions are kept.
+5. **Record (optional).** Tick **Record my drags** to keep clips of your best and worst drags. It needs the calibration from step 4. Open them with **Replays**. Clips are saved only on your PC, and the last 10 sessions are kept.
 6. **Drag.** Use Drag practice mode or a practice session. The Coach adds what your hand did after each drag.
 
 The camera can't see pressure or the vibration itself, so it can't catch everything. Distances in cm are rough, because they're based on an average hand size.
@@ -95,19 +97,20 @@ Downloading an exe from GitHub should make you a bit suspicious, so here's every
 **What it does and doesn't do**
 
 - It doesn't need admin rights and doesn't change any system settings.
-- It makes no network requests of its own. There's no telemetry, no accounts and no ads. The only link is the "Support me on Ko-fi" button, which opens the page in your normal browser when you click it.
+- The only thing it uses the internet for is updates. It asks GitHub for a new version when it opens and every 12 hours after that, and you can turn that off in Settings. There's no telemetry, no accounts and no ads. The only links are the download page, if an update can't install itself, and the "Support me on Ko-fi" button. Both open in your normal browser when you click them.
 - **v1.0 never uses your camera.** **v1.1 only uses it when you turn on hand tracking**, and neither version ever uses your microphone. In v1.1, the video is analysed live on your PC by Google's open-source [MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) hand tracker, which is bundled inside the app. The video is never sent anywhere, and it's only saved if you turn on **Record my drags**, which keeps short clips of your best and worst drags on your PC. You can delete them all from the Replays screen.
-- Your scores and practice history are saved only on your PC, in `%APPDATA%\Drag Trainer`.
+- Your scores and practice history are saved only on your PC, in `%APPDATA%\drag-trainer`.
 - It doesn't read your clicks outside its own window. It only counts clicks on the grey pad.
 
 **You can check the download came from this code**
 
-- **All the code is here.** It's a small Electron app; the logic is in [`src/`](src) and the interface is in [`static/`](static).
+- **All the code is here.** It's a small Electron app. The logic is in [`src/`](src) and the interface is in [`static/`](static).
 - **GitHub builds the exe, not me.** Releases are built by [GitHub Actions](.github/workflows/release.yml) on GitHub's own servers, straight from the tagged source. You can see the build log for every release in the [Actions tab](https://github.com/urmamge/drag-trainer/actions).
 - **Every build is attested.** GitHub signs a record that says which repo, commit and workflow produced the exe. With the [GitHub CLI](https://cli.github.com/) installed, check your download with:
   ```
   gh attestation verify Drag-Trainer.exe --repo urmamge/drag-trainer
   ```
+- **Updates are signed.** Each release has an `update.json` with the exe's checksum, signed with a key only the release build has. The app checks both before it replaces itself, and won't use an update that doesn't match.
 - **Checksum.** Each release includes `SHA256SUMS.txt`. Compare it with your download in PowerShell:
   ```powershell
   Get-FileHash .\Drag-Trainer.exe -Algorithm SHA256
@@ -133,19 +136,19 @@ npm run dist       # or build release/Drag-Trainer.exe
 
 That builds the latest version. For v1.0 (no hand tracking), run `git checkout v1.0.2` before `npm ci`.
 
-The first build downloads Google's MediaPipe hand model (about 8MB) and checks it against a pinned checksum. After that, everything runs offline.
+The first build downloads Google's MediaPipe hand model (about 8MB) and checks it against a pinned checksum. After that, building works offline.
 
 If `npm start` complains that Electron failed to install, newer npm versions block install scripts by default. Run `node node_modules/electron/install.js` once, then try again.
 
 ## The science bit
 
-The practice schedule is based on motor-learning research, not guesswork:
+The practice schedule comes from motor-learning research:
 
 - **10s drag / 10s rest sets.** Early skill gains mostly happen during short rests between practice, not during the practice itself ([Bönstrup et al., 2019, *Current Biology*](https://doi.org/10.1016/j.cub.2019.02.049)).
 - **Short sessions, spread out.** Spaced-out practice beats long sessions for motor skills ([Lee & Genovese, 1988](https://doi.org/10.1080/02701367.1988.10609373)), and drag clicking is hard on your hand.
 - **6+ hours apart, at most 2 a day.** New motor skills take hours to settle in ([Shadmehr & Brashers-Krug, 1997](https://doi.org/10.1523/JNEUROSCI.17-01-00409.1997)) and keep improving overnight while you sleep ([Walker et al., 2002](https://doi.org/10.1016/S0896-6273(02)00746-8)).
 
-The exact numbers (10 minutes, 6 hours, 2 a day) are my choices based on those findings; the studies don't prescribe them for drag clicking specifically.
+The exact numbers (10 minutes, 6 hours, 2 a day) are my choices based on those findings. The studies don't prescribe them for drag clicking specifically.
 
 The coach only knows *when* each click happened. It can't see your finger, so its tips describe the most likely cause rather than a certain one.
 

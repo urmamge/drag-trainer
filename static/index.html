@@ -20,11 +20,17 @@
         In Gap check, the Coach also tells you if your gaps are short enough to god bridge in Minecraft.</span></label>
       <div class="setting"><b>Max gap</b>
         <span>In Gap check, the longest pause between clicks that still counts as steady. 50ms is one Minecraft tick
-          and very strict; 100ms lets a quick reset between drags through.</span>
+          and very strict. 100ms lets a quick reset between drags through.</span>
         <div id="max-gap" class="row">
           <button class="chip" data-gap="50">50ms</button><button class="chip" data-gap="75">75ms</button>
           <button class="chip" data-gap="100">100ms</button><button class="chip" data-gap="150">150ms</button>
         </div>
+      </div>
+      <div class="setting">
+        <label class="toggle"><input type="checkbox" id="auto-update"> <span><b>Automatic updates</b><br>
+          Checks GitHub for a new version when the app opens and every 12 hours after that.</span></label>
+        <span id="update-status"></span>
+        <div class="row"><button id="update-check" class="ghost small">Check now</button></div>
       </div>
     </div>
   </header>
@@ -79,6 +85,7 @@
   </section>
   </main>
   <aside class="side">
+  <div id="update-notice" class="update-notice" hidden><span id="update-text"></span><button id="update-action" class="ghost small"></button></div>
   <div class="side-buttons">
     <button id="guide-btn" class="ghost guide-btn">How to drag click</button>
     <button id="hand-btn" class="ghost guide-btn">Hand tracking</button>
@@ -141,7 +148,7 @@
       </li>
       <li><b>Pressure</b>
         <p>This is the hardest part. Press only just hard enough for the switch to sit right at its click point while it vibrates.
-          Too light and your finger buzzes on the button without clicking; too hard and the button just stays held down.</p>
+          Too light and your finger buzzes on the button without clicking. Too hard and the button just stays held down.</p>
         <ul>
           <li>Buzz but few clicks: press slightly harder.</li>
           <li>Smooth slide with no buzz: press lighter.</li>
@@ -149,7 +156,7 @@
       </li>
       <li><b>The drag</b>
         <p>Drag from the top of the button down towards the front edge in one smooth, medium-speed motion. Too slow gives no
-          friction; too fast ends before it builds up. Use the whole length of the button, and if it isn't working, try
+          friction, and too fast ends before it builds up. Use the whole length of the button, and if it isn't working, try
           a different spot, nearer the front edge or the side, or a diagonal direction.</p>
       </li>
       <li><b>Feel for the buzz</b>
@@ -158,7 +165,7 @@
       </li>
       <li><b>Be consistent</b>
         <p>Start every drag from the same spot, at the same angle, with the same pressure. When you get a great drag, notice
-          what was different and repeat it on purpose. Slow down while learning; speed comes back once it's consistent.
+          what was different and repeat it on purpose. Slow down while learning, because speed comes back once it's consistent.
           The Coach and the per-drag bars in Drag practice mode show how consistent you are.</p>
       </li>
       <li><b>Fast resets</b>
@@ -166,7 +173,7 @@
           Aim for 3+ drags a second. Your CPS is roughly clicks per drag × drags per second.</p>
       </li>
       <li><b>Practise smart</b>
-        <p>Short sessions with rests beat long grinds, and a lot of the improvement happens overnight. Use "Start session"
+        <p>Short sessions with rests beat long grinds, and a lot of the improvement happens overnight. Use "Start 10-min session"
           in the Practice panel and stop when your drags fade. Track progress with 10-second timed tests, since 1-second
           tests swing a lot.</p>
         <ul>
@@ -178,19 +185,19 @@
       <li><b>Grip tape</b>
         <p>Grip tape on the main button gives your finger something to grab, so it vibrates the button instead of slipping
           over it. Thin tape works better than thick, soft tape, which absorbs the vibration. Keep the tape and your fingertip
-          clean; a very slightly damp fingertip grips better than a bone-dry one.</p>
+          clean. A very slightly damp fingertip grips better than a bone-dry one.</p>
       </li>
     </ol>
     <p id="bridge-note" class="guide-note" hidden>Bridging: use Gap check mode. A steady stream with no long pauses beats a fast
-      but uneven one. Minecraft runs a tick every 50ms, so a click on every tick (Max gap 50ms) is the strictest target; you walk
-      about one block every 230ms, so a quick reset between drags is usually fine (Max gap 100ms).</p>
+      but uneven one. Minecraft runs a tick every 50ms, so a click on every tick (Max gap 50ms) is the strictest target. You walk
+      about one block every 230ms though, so a quick reset between drags is usually fine (Max gap 100ms).</p>
     <p class="guide-note">Some game servers limit or flag very high CPS, so check the rules where you play.</p>
   </section>
   <section id="hand-panel" class="card guide" hidden>
     <h2>Hand tracking</h2>
     <p class="guide-intro">A camera watches your clicking hand while you drag. After each drag the app tells you what your finger did:
-      its angle, where the drag started, how far and fast it moved, and whether it lifted. The video stays on your PC.
-      It's analysed live and never saved or sent anywhere.</p>
+      its angle, where the drag started, how far and fast it moved, and whether it lifted. The video is analysed live
+      on your PC and never sent anywhere. It's only saved if you turn on <b>Record my drags</b> below.</p>
     <ol class="guide-steps">
       <li><b>Use your phone as the camera (recommended)</b>
         <p>A webcam points at your face, but this needs a side view of your hand on the mouse. A phone is easy to place
@@ -263,7 +270,8 @@
       <li><b>Record your drags (optional)</b>
         <label class="check"><input type="checkbox" id="rec-toggle"> Record my drags</label>
         <p>Saves short clips of your 3 best and 3 worst drags from each session, with what made them good or bad, so you
-          can watch them back in slow motion. Clips are saved only on this PC, and the last 10 sessions are kept.</p>
+          can watch them back in slow motion. Clips are saved only on this PC, and the last 10 sessions are kept. A new session starts when you
+          open the app, start a practice session or take a break of 5 minutes. Calibrate first, or nothing is recorded.</p>
         <button id="replay-open" class="ghost small">Open replays</button>
       </li>
       <li><b>Drag</b>
