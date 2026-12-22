@@ -38,6 +38,7 @@ jobs:
         with:
           subject-path: release/Drag-Trainer.exe
 
+      # v1.1.x is the one marked Latest on GitHub, so releases from this branch never take it.
       - name: Publish release
         shell: pwsh
         env:
@@ -47,3 +48,4 @@ jobs:
           release/Drag-Trainer.exe release/SHA256SUMS.txt
           --title "Drag Trainer ${{ github.ref_name }}"
           --notes-file .github/release-notes.md
+          --latest=false
